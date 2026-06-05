@@ -1,0 +1,78 @@
+// Coolira Smart Helm — Prisma Schema
+// Database: PostgreSQL (Supabase)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  
+}
+
+// ─────────────────────────────────────────────
+// Enum
+// ─────────────────────────────────────────────
+
+enum RiskLevel {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+// ─────────────────────────────────────────────
+// Tabel: Telemetri Helm (Suhu & Kelembapan)
+// ─────────────────────────────────────────────
+
+model HelmetTelemetry {
+  id           Int      @id @default(autoincrement())
+  helmetId     String   @map("helmet_id")
+  temperature  Float    // Suhu dalam °C
+  humidity     Float    // Kelembapan dalam %
+  heatIndex    Float?   @map("heat_index") // Indeks panas (opsional)
+  recordedAt   DateTime @map("recorded_at") // Timestamp dari sensor
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([helmetId])
+  @@index([recordedAt])
+  @@map("helmet_telemetry")
+}
+
+// ─────────────────────────────────────────────
+// Tabel: Status Kipas
+// ─────────────────────────────────────────────
+
+model FanStatus {
+  id          Int      @id @default(autoincrement())
+  helmetId    String   @map("helmet_id")
+  fanOn       Boolean  @map("fan_on") // Kipas menyala?
+  fanSpeed    Int      @map("fan_speed") // Kecepatan kipas (0-255 PWM)
+  autoMode    Boolean  @default(false) @map("auto_mode") // Mode otomatis?
+  recordedAt  DateTime @map("recorded_at")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([helmetId])
+  @@index([recordedAt])
+  @@map("fan_status")
+}
+
+// ─────────────────────────────────────────────
+// Tabel: Skor Risiko Malassezia
+// ─────────────────────────────────────────────
+
+model MalasseziaRisk {
+  id          Int       @id @default(autoincrement())
+  helmetId    String    @map("helmet_id")
+  riskScore   Float     @map("risk_score") // Skor 0.0 - 1.0
+  riskLevel   RiskLevel @map("risk_level") // LOW / MEDIUM / HIGH / CRITICAL
+  temperature Float     // Suhu saat perhitungan
+  humidity    Float     // Kelembapan saat perhitungan
+  recordedAt  DateTime  @map("recorded_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  @@index([helmetId])
+  @@index([riskLevel])
+  @@index([recordedAt])
+  @@map("malassezia_risk")
+}
